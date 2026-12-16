@@ -1,0 +1,92 @@
+{% extends "shared/base.html" %}
+{% block title %}My Slots{% endblock %}
+{% block content %}
+<h1>My Slots</h1>
+
+<div class="card form-card-wide">
+  <h2>Create a slot</h2>
+  {% if assigned_exams %}
+    <form method="post" action="{{ url_for('examiner.slots') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div class="field">
+          <label for="exam_id">Examination</label>
+          <select id="exam_id" name="exam_id" required>
+            {% for exam in assigned_exams %}
+              <option value="{{ exam.exam_id }}">{{ exam.course_code }} — {{ exam.exam_name }}</option>
+            {% endfor %}
+          </select>
+          <div class="hint">Only examinations you are assigned to are listed.</div>
+        </div>
+        <div class="field">
+          <label for="room">Room</label>
+          <input type="text" id="room" name="room" required>
+        </div>
+        <div class="field">
+          <label for="exam_date">Date</label>
+          <input type="date" id="exam_date" name="exam_date" required>
+        </div>
+        <div class="field">
+          <label for="start_time">Start time</label>
+          <input type="time" id="start_time" name="start_time" required>
+        </div>
+        <div class="field">
+          <label for="end_time">End time</label>
+          <input type="time" id="end_time" name="end_time" required>
+        </div>
+        <div class="field">
+          <label for="max_capacity">Maximum capacity</label>
+          <input type="number" id="max_capacity" name="max_capacity" min="1" required>
+        </div>
+      </div>
+      <button type="submit" class="btn">Create slot</button>
+    </form>
+  {% else %}
+    <p class="muted">You are not assigned to any examination yet, so you cannot create slots. Ask an admin to assign you.</p>
+  {% endif %}
+</div>
+
+<h2>Your slots</h2>
+{% if slots %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Examination</th><th>Course</th><th>Room</th><th>Date</th><th>Time</th>
+          <th class="num">Capacity</th><th class="num">Booked</th>
+          <th class="num">Waitlisted</th><th class="num">Seats left</th>
+          <th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slot in slots %}
+          <tr>
+            <td>{{ slot.exam_name }}</td>
+            <td>{{ slot.course_code }}</td>
+            <td>{{ slot.room }}</td>
+            <td>{{ slot.exam_date }}</td>
+            <td>{{ slot.start_time }}–{{ slot.end_time }}</td>
+            <td class="num">{{ slot.max_capacity }}</td>
+            <td class="num">{{ slot.booked_count }}</td>
+            <td class="num">{{ slot.waitlisted_count }}</td>
+            <td class="num">{{ slot.available_seats }}</td>
+            <td><span class="badge badge-{{ slot.status|lower }}">{{ slot.status }}</span></td>
+            <td>
+              {% if slot.status in ('Available', 'Full') %}
+                <form method="post" action="{{ url_for('examiner.cancel_slot', slot_id=slot.slot_id) }}"
+                      onsubmit="return confirm('Cancel this slot? All its bookings will be cancelled and the students notified.');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-small">Cancel slot</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">Cancelling a slot cancels all of its bookings and notifies the affected students.</p>
+{% else %}
+  <div class="empty-state">You have not created any slots yet.</div>
+{% endif %}
+{% endblock %}

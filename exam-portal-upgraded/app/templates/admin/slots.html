@@ -1,0 +1,48 @@
+{% extends "shared/base.html" %}
+{% block title %}Slots{% endblock %}
+{% block content %}
+<h1>Examination Slots</h1>
+
+{% if slots %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Examination</th><th>Course</th><th>Examiner</th><th>Room</th>
+          <th>Date</th><th>Time</th><th class="num">Capacity</th>
+          <th class="num">Booked</th><th class="num">Waitlisted</th>
+          <th class="num">Seats left</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slot in slots %}
+          <tr>
+            <td>{{ slot.exam_name }}</td>
+            <td>{{ slot.course_code }}</td>
+            <td>{{ slot.examiner_name }}</td>
+            <td>{{ slot.room }}</td>
+            <td>{{ slot.exam_date }}</td>
+            <td>{{ slot.start_time }}–{{ slot.end_time }}</td>
+            <td class="num">{{ slot.max_capacity }}</td>
+            <td class="num">{{ slot.booked_count }}</td>
+            <td class="num">{{ slot.waitlisted_count }}</td>
+            <td class="num">{{ slot.available_seats }}</td>
+            <td><span class="badge badge-{{ slot.status|lower }}">{{ slot.status }}</span></td>
+            <td>
+              {% if slot.status != 'Closed' %}
+                <form method="post" action="{{ url_for('admin.close_slot', slot_id=slot.slot_id) }}"
+                      onsubmit="return confirm('Close this slot? Students will no longer be able to book it.');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-small">Close</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No slots have been created yet.</div>
+{% endif %}
+{% endblock %}

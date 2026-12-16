@@ -1,0 +1,74 @@
+{% extends "shared/base.html" %}
+{% block title %}Moderation{% endblock %}
+{% block content %}
+<h1>Statistical Moderation</h1>
+
+<div class="card">
+  <h2>How to read this page</h2>
+  <p>
+    This is a plain statistical check, not AI. For each examiner we take the mean
+    percentage of the results they awarded and compare it with the whole cohort's
+    mean. The <strong>z-score</strong> expresses that difference in units of the
+    standard error of the examiner's mean (cohort standard deviation divided by
+    the square root of how many results they marked), so examiners who marked
+    more students are judged against a tighter band. An examiner is
+    <strong>flagged</strong> when |z| &gt; 2 and they have marked at least 5
+    students — roughly, their average is further from the cohort average than
+    chance alone would usually explain.
+  </p>
+  <p>
+    A flag is a prompt for human review, not a verdict: a genuinely stronger or
+    weaker group of students can produce the same signal as harsh or generous
+    marking. Look at the actual scripts before drawing any conclusion.
+  </p>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ cohort.n }}</div><div class="stat-label">Results in cohort</div></div>
+  <div class="stat-card">
+    <div class="stat-value">{% if cohort.mean is not none %}{{ '%.1f'|format(cohort.mean) }}%{% else %}—{% endif %}</div>
+    <div class="stat-label">Cohort mean</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{% if cohort.stddev is not none %}{{ '%.1f'|format(cohort.stddev) }}{% else %}—{% endif %}</div>
+    <div class="stat-label">Cohort std. deviation</div>
+  </div>
+</div>
+
+<h2>Examiners</h2>
+{% if examiners %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Examiner</th><th>Department</th><th class="num">Marked (n)</th>
+          <th class="num">Mean %</th><th class="num">Std. dev.</th>
+          <th class="num">z-score</th><th>Status</th><th>Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for examiner in examiners %}
+          <tr>
+            <td>{{ examiner.examiner_name }}</td>
+            <td>{{ examiner.department }}</td>
+            <td class="num">{{ examiner.n }}</td>
+            <td class="num">{% if examiner.mean is not none %}{{ '%.1f'|format(examiner.mean) }}%{% else %}—{% endif %}</td>
+            <td class="num">{% if examiner.stddev is not none %}{{ '%.1f'|format(examiner.stddev) }}{% else %}—{% endif %}</td>
+            <td class="num">{% if examiner.z_score is not none %}{{ '%+.2f'|format(examiner.z_score) }}{% else %}—{% endif %}</td>
+            <td>
+              {% if examiner.flagged %}
+                <span class="badge badge-flagged">Flagged for review</span>
+              {% else %}
+                <span class="badge badge-active">Within range</span>
+              {% endif %}
+            </td>
+            <td>{{ examiner.note }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No evaluations yet, so there is nothing to moderate.</div>
+{% endif %}
+{% endblock %}

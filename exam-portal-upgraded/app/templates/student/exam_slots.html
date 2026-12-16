@@ -1,0 +1,63 @@
+{% extends "shared/base.html" %}
+{% block title %}Slots — {{ exam.exam_name }}{% endblock %}
+{% block content %}
+<h1>{{ exam.exam_name }}</h1>
+<p class="page-intro">{{ exam.course_code }} — {{ exam.course_name }}</p>
+{% if exam.description %}<p>{{ exam.description }}</p>{% endif %}
+
+{% if slots %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Examiner</th><th>Room</th><th>Date</th><th>Time</th>
+          <th class="num">Capacity</th><th class="num">Seats left</th>
+          <th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for slot in slots %}
+          <tr>
+            <td>{{ slot.examiner_name }}</td>
+            <td>{{ slot.room }}</td>
+            <td>{{ slot.exam_date }}</td>
+            <td>{{ slot.start_time }}–{{ slot.end_time }}</td>
+            <td class="num">{{ slot.max_capacity }}</td>
+            <td class="num">{{ slot.available_seats }}</td>
+            <td><span class="badge badge-{{ slot.status|lower }}">{{ slot.status }}</span></td>
+            <td>
+              {% if slot.my_status %}
+                <span class="badge badge-{{ slot.my_status|lower }}">You: {{ slot.my_status }}</span>
+              {% elif slot.available_seats > 0 and slot.status == 'Available' %}
+                <form method="post" action="{{ url_for('student.book_slot', slot_id=slot.slot_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-small">Book seat</button>
+                </form>
+              {% elif slot.status == 'Full' %}
+                <div class="row-actions">
+                  <form method="post" action="{{ url_for('student.book_slot', slot_id=slot.slot_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary btn-small">Join waitlist</button>
+                  </form>
+                  {% if slot.waitlisted_count is defined and slot.waitlisted_count %}
+                    <span class="small muted">{{ slot.waitlisted_count }} waiting</span>
+                  {% endif %}
+                </div>
+              {% else %}
+                <span class="badge badge-{{ slot.status|lower }}">{{ slot.status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted">
+    If a slot is full you can join its waitlist — if a booked student cancels,
+    the first student on the waitlist is promoted automatically and notified.
+  </p>
+{% else %}
+  <div class="empty-state">No slots have been scheduled for this examination yet.</div>
+{% endif %}
+<p class="small"><a href="{{ url_for('student.examinations') }}">← Back to examinations</a></p>
+{% endblock %}

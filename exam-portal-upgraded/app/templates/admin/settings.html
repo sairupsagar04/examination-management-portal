@@ -1,0 +1,28 @@
+{% extends "shared/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+
+<div class="card form-card">
+  <form method="post" action="{{ url_for('admin.settings') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="department_rule">Department rule</label>
+      <select id="department_rule" name="department_rule">
+        <option value="any"{% if settings.department_rule == 'any' %} selected{% endif %}>Any department</option>
+        <option value="same"{% if settings.department_rule == 'same' %} selected{% endif %}>Same department as the course</option>
+        <option value="different"{% if settings.department_rule == 'different' %} selected{% endif %}>Different department (external examiner)</option>
+      </select>
+      <div class="hint">Default rule used by the scheduler when matching examiners to examinations.</div>
+    </div>
+    <div class="field">
+      <label for="booking_open">Student booking</label>
+      <select id="booking_open" name="booking_open">
+        <option value="1"{% if settings.booking_open|string == '1' %} selected{% endif %}>Open — students can book slots</option>
+        <option value="0"{% if settings.booking_open|string == '0' %} selected{% endif %}>Closed — booking is paused</option>
+      </select>
+    </div>
+    <button type="submit" class="btn">Save settings</button>
+  </form>
+</div>
+{% endblock %}

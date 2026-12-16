@@ -1,0 +1,55 @@
+{% extends "shared/base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <section class="auth-panel">
+    <div>
+      <p class="eyebrow">Examination Portal</p>
+      <h1>Enter your name<br>in the register.</h1>
+      <p class="lede">One account for booking examination slots, following your results, and — for examiners — conducting evaluations.</p>
+    </div>
+    <ul class="auth-points">
+      <li><span class="no">i.</span><span>Register with your department and role.</span></li>
+      <li><span class="no">ii.</span><span>An administrator reviews and approves your account.</span></li>
+      <li><span class="no">iii.</span><span>Sign in and book your examination slots.</span></li>
+    </ul>
+  </section>
+  <section class="auth-form-side">
+    <p class="eyebrow">New account</p>
+    <h2>Register</h2>
+    <form method="post" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" name="name" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="department">Department</label>
+        <input type="text" id="department" name="department" required>
+      </div>
+      <div class="field">
+        <label for="role">Role</label>
+        <select id="role" name="role" required>
+          <option value="Student">Student</option>
+          <option value="Examiner">Examiner</option>
+        </select>
+      </div>
+      <button type="submit" class="btn">Register</button>
+    </form>
+    <p class="small muted">Your account needs admin approval before you can log in.</p>
+    <p class="small muted">Already registered? <a href="{{ url_for('auth.login') }}">Login here</a>.</p>
+  </section>
+</div>
+{% endblock %}

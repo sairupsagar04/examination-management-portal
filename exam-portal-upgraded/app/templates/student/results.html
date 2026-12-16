@@ -1,0 +1,48 @@
+{% extends "shared/base.html" %}
+{% block title %}My Results{% endblock %}
+{% block content %}
+<h1>My Results</h1>
+
+{% if results %}
+  {% for result in results %}
+    <div class="card">
+      <div class="toolbar">
+        <h2>{{ result.exam_name }} <span class="muted small">({{ result.course_code }})</span></h2>
+        <span class="badge badge-evaluated">
+          {{ result.total_marks }} / {{ result.max_marks }}
+          ({% if result.percentage is not none %}{{ '%.1f'|format(result.percentage) }}%{% else %}—{% endif %})
+        </span>
+      </div>
+      <p class="small muted">
+        {{ result.exam_date }} · Examiner: {{ result.examiner_name }}
+      </p>
+
+      {% if result.scores %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Criterion</th><th class="num">Marks awarded</th><th class="num">Maximum</th><th class="num">Weightage</th></tr>
+            </thead>
+            <tbody>
+              {% for score in result.scores %}
+                <tr>
+                  <td>{{ score.criterion_name }}</td>
+                  <td class="num">{{ score.marks_awarded }}</td>
+                  <td class="num">{{ score.maximum_marks }}</td>
+                  <td class="num">{{ score.weightage }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+
+      {% if result.remarks %}
+        <p><strong>Remarks:</strong> {{ result.remarks }}</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">No results yet. Results appear here after an examiner evaluates you.</div>
+{% endif %}
+{% endblock %}

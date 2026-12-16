@@ -1,0 +1,31 @@
+{% extends "shared/base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h1>Notifications</h1>
+  {% if notifications %}
+    <form method="post" action="{{ url_for('auth.mark_all_notifications_read') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-secondary btn-small">Mark all read</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if notifications %}
+  {% for n in notifications %}
+    <div class="notification{% if not n.is_read %} unread{% endif %}">
+      <div class="notif-title">{{ n.title }}{% if not n.is_read %} <span class="badge badge-pending">Unread</span>{% endif %}</div>
+      <div class="notif-meta">{{ n.created_at }}</div>
+      <p>{{ n.body }}</p>
+      {% if not n.is_read %}
+        <form method="post" action="{{ url_for('auth.mark_notification_read', notification_id=n.notification_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-secondary btn-small">Mark read</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">You have no notifications.</div>
+{% endif %}
+{% endblock %}

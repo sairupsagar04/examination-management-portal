@@ -1,0 +1,58 @@
+{% extends "shared/base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<h1>Bookings</h1>
+
+<form class="filter-bar" method="get" action="{{ url_for('admin.bookings') }}">
+  <div class="field">
+    <label for="q">Search</label>
+    <input type="search" id="q" name="q" value="{{ filters.q or '' }}" placeholder="Student, exam or course">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value=""{% if not filters.status %} selected{% endif %}>All statuses</option>
+      {% for s in ['Booked', 'Waitlisted', 'Cancelled', 'Evaluated'] %}
+        <option value="{{ s }}"{% if filters.status == s %} selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn btn-secondary">Filter</button>
+  <a class="btn btn-secondary" href="{{ url_for('admin.bookings') }}">Clear</a>
+</form>
+
+{% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th><th>Examination</th><th>Course</th><th>Date</th>
+          <th>Time</th><th>Room</th><th>Examiner</th><th>Status</th><th>Booked on</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <td>{{ booking.student_name }}</td>
+            <td>{{ booking.exam_name }}</td>
+            <td>{{ booking.course_code }}</td>
+            <td>{{ booking.exam_date }}</td>
+            <td>{{ booking.start_time }}–{{ booking.end_time }}</td>
+            <td>{{ booking.room }}</td>
+            <td>{{ booking.examiner_name }}</td>
+            <td>
+              <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+              {% if booking.status == 'Waitlisted' and booking.waitlist_position %}
+                <span class="small muted">#{{ booking.waitlist_position }}</span>
+              {% endif %}
+            </td>
+            <td>{{ booking.created_at }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No bookings match.</div>
+{% endif %}
+{% endblock %}

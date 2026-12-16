@@ -1,0 +1,51 @@
+{% extends "shared/base.html" %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<h1>My Bookings</h1>
+
+{% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Examination</th><th>Course</th><th>Date</th><th>Time</th>
+          <th>Room</th><th>Examiner</th><th>Status</th><th>Booked on</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <td>{{ booking.exam_name }}</td>
+            <td>{{ booking.course_code }}</td>
+            <td>{{ booking.exam_date }}</td>
+            <td>{{ booking.start_time }}–{{ booking.end_time }}</td>
+            <td>{{ booking.room }}</td>
+            <td>{{ booking.examiner_name }}</td>
+            <td>
+              <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+              {% if booking.status == 'Waitlisted' and booking.waitlist_position %}
+                <span class="small muted">#{{ booking.waitlist_position }} in queue</span>
+              {% endif %}
+            </td>
+            <td>{{ booking.created_at }}</td>
+            <td>
+              {% if booking.status in ('Booked', 'Waitlisted') %}
+                <form method="post" action="{{ url_for('student.cancel_booking', booking_id=booking.booking_id) }}"
+                      onsubmit="return confirm('Cancel this booking?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-small">Cancel</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    You have no bookings yet.
+    <a href="{{ url_for('student.examinations') }}">Browse examinations</a> to book a slot.
+  </div>
+{% endif %}
+{% endblock %}

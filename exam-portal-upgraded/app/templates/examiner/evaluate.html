@@ -1,0 +1,50 @@
+{% extends "shared/base.html" %}
+{% block title %}Evaluate — {{ booking.student_name }}{% endblock %}
+{% block content %}
+<h1>Evaluate Student</h1>
+<p class="page-intro">
+  {{ booking.student_name }} · {{ booking.exam_name }} ({{ booking.course_code }}) · {{ booking.exam_date }}
+</p>
+
+{% if rubrics %}
+  <div class="card form-card-wide">
+    <form method="post" action="{{ url_for('examiner.evaluate', booking_id=booking.booking_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Criterion</th><th>Description</th><th class="num">Weightage</th><th>Marks awarded</th></tr>
+          </thead>
+          <tbody>
+            {% for rubric in rubrics %}
+              <tr>
+                <td><label for="score_{{ rubric.rubric_id }}">{{ rubric.criterion_name }}</label></td>
+                <td>{{ rubric.description }}</td>
+                <td class="num">{{ rubric.weightage }}</td>
+                <td>
+                  <input type="number" id="score_{{ rubric.rubric_id }}"
+                         name="score_{{ rubric.rubric_id }}"
+                         min="0" max="{{ rubric.maximum_marks }}" step="0.5" required>
+                  <span class="small muted">/ {{ rubric.maximum_marks }}</span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="field">
+        <label for="remarks">Remarks</label>
+        <textarea id="remarks" name="remarks" rows="3"></textarea>
+      </div>
+      <button type="submit" class="btn">Submit evaluation</button>
+    </form>
+    <p class="small muted">
+      The weighted total and percentage are computed server-side from the
+      criterion weights — you only enter the raw marks for each criterion.
+    </p>
+  </div>
+{% else %}
+  <div class="empty-state">This examination has no rubric criteria yet, so it cannot be evaluated. Ask an admin to add rubrics.</div>
+{% endif %}
+<p class="small"><a href="{{ url_for('examiner.bookings') }}">← Back to bookings</a></p>
+{% endblock %}

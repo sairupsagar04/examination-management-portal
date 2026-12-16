@@ -1,0 +1,37 @@
+{% extends "shared/base.html" %}
+{% block title %}Examiner Dashboard{% endblock %}
+{% block content %}
+<h1>Examiner Dashboard</h1>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ stats.upcoming_slots }}</div><div class="stat-label">Upcoming slots</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.total_bookings }}</div><div class="stat-label">Total bookings</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.pending_evaluations }}</div><div class="stat-label">Pending evaluations</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.completed_evaluations }}</div><div class="stat-label">Completed evaluations</div></div>
+</div>
+
+<h2>Upcoming slots</h2>
+{% if upcoming %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Examination</th><th>Course</th><th>Room</th><th>Date</th><th>Time</th><th class="num">Booked</th></tr>
+      </thead>
+      <tbody>
+        {% for slot in upcoming %}
+          <tr>
+            <td>{{ slot.exam_name }}</td>
+            <td>{{ slot.course_code }}</td>
+            <td>{{ slot.room }}</td>
+            <td>{{ slot.exam_date }}</td>
+            <td>{{ slot.start_time }}–{{ slot.end_time }}</td>
+            <td class="num">{{ slot.booked_count }} / {{ slot.max_capacity }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">You have no upcoming slots. <a href="{{ url_for('examiner.slots') }}">Create one</a>.</div>
+{% endif %}
+{% endblock %}

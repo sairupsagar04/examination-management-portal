@@ -1,0 +1,43 @@
+{% extends "shared/base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<h1>Pending Approvals</h1>
+<p class="page-intro">New accounts cannot log in until an admin approves them.</p>
+
+{% if pending_users %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Username</th><th>Role</th><th>Email</th><th>Department</th><th>Registered</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for user in pending_users %}
+          <tr>
+            <td>{{ user.display_name }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.role }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.department }}</td>
+            <td>{{ user.created_at }}</td>
+            <td>
+              <div class="row-actions">
+                <form method="post" action="{{ url_for('admin.approve_user', user_id=user.user_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-small">Approve</button>
+                </form>
+                <form method="post" action="{{ url_for('admin.reject_user', user_id=user.user_id) }}"
+                      onsubmit="return confirm('Reject this account?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-small">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No accounts are waiting for approval.</div>
+{% endif %}
+{% endblock %}

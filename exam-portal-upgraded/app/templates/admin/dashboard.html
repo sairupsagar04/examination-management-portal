@@ -1,0 +1,42 @@
+{% extends "shared/base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ stats.total_students }}</div><div class="stat-label">Students</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.total_examiners }}</div><div class="stat-label">Examiners</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.pending_approvals }}</div><div class="stat-label">Pending approvals</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.total_courses }}</div><div class="stat-label">Courses</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.total_examinations }}</div><div class="stat-label">Examinations</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.upcoming_slots }}</div><div class="stat-label">Upcoming slots</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.total_bookings }}</div><div class="stat-label">Bookings</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.waitlisted }}</div><div class="stat-label">Waitlisted</div></div>
+</div>
+
+{% if stats.pending_approvals %}
+  <p><a class="btn" href="{{ url_for('admin.approvals') }}">Review {{ stats.pending_approvals }} pending approval(s)</a></p>
+{% endif %}
+
+<h2>Recent activity</h2>
+{% if recent_audit %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Summary</th></tr></thead>
+      <tbody>
+        {% for entry in recent_audit %}
+          <tr>
+            <td>{{ entry.created_at }}</td>
+            <td>{{ entry.actor_label }}</td>
+            <td>{{ entry.action }}</td>
+            <td>{{ entry.summary }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small"><a href="{{ url_for('admin.audit_log') }}">View full audit log</a></p>
+{% else %}
+  <div class="empty-state">No activity recorded yet.</div>
+{% endif %}
+{% endblock %}

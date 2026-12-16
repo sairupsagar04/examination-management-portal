@@ -1,0 +1,123 @@
+{% extends "shared/base.html" %}
+{% block title %}Scheduler{% endblock %}
+{% block content %}
+<h1>Automatic Scheduler</h1>
+
+<div class="card">
+  <h2>What the scheduler does</h2>
+  <p>
+    Give it a date range, rooms and session sizes, and it proposes a timetable
+    of examination sessions. It first builds a schedule greedily — placing one
+    session at a time in the earliest workable slot — then improves it with a
+    local search that tries swapping sessions to even out examiner load and
+    reduce idle gaps.
+  </p>
+  <p>
+    <strong>Hard constraints</strong> are never broken: an examiner or room is
+    never double-booked, sessions stay inside the working day, and only
+    examiners assigned to an examination can run its sessions.
+    <strong>Soft constraints</strong> are traded off against each other:
+    balanced examiner load, fewer idle gaps, and the department rule below.
+    If some sessions cannot be placed, the proposal says so honestly instead
+    of silently dropping them. Nothing is saved until you review and accept
+    the proposal.
+  </p>
+</div>
+
+{% set d = defaults or {} %}
+<div class="card form-card-wide">
+  <h2>Generate a proposal</h2>
+  <form method="post" action="{{ url_for('admin.scheduler') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="field">
+        <label for="start_date">Start date</label>
+        <input type="date" id="start_date" name="start_date" value="{{ d.get('start_date', '') }}" required>
+      </div>
+      <div class="field">
+        <label for="num_days">Number of days</label>
+        <input type="number" id="num_days" name="num_days" min="1" value="{{ d.get('num_days', 5) }}" required>
+      </div>
+      <div class="field">
+        <label for="day_start">Day starts</label>
+        <input type="time" id="day_start" name="day_start" value="{{ d.get('day_start', '09:00') }}" required>
+      </div>
+      <div class="field">
+        <label for="day_end">Day ends</label>
+        <input type="time" id="day_end" name="day_end" value="{{ d.get('day_end', '17:00') }}" required>
+      </div>
+      <div class="field">
+        <label for="sessions_per_exam">Sessions per examination</label>
+        <input type="number" id="sessions_per_exam" name="sessions_per_exam" min="1" value="{{ d.get('sessions_per_exam', 2) }}" required>
+      </div>
+      <div class="field">
+        <label for="duration_minutes">Session duration (minutes)</label>
+        <input type="number" id="duration_minutes" name="duration_minutes" min="1" step="5" value="{{ d.get('duration_minutes', 60) }}" required>
+      </div>
+      <div class="field">
+        <label for="capacity_per_session">Capacity per session</label>
+        <input type="number" id="capacity_per_session" name="capacity_per_session" min="1" value="{{ d.get('capacity_per_session', 30) }}" required>
+      </div>
+      <div class="field">
+        <label for="department_rule">Department rule</label>
+        <select id="department_rule" name="department_rule">
+          <option value="any"{% if d.get('department_rule', 'any') == 'any' %} selected{% endif %}>Any department</option>
+          <option value="same"{% if d.get('department_rule') == 'same' %} selected{% endif %}>Same department as the course</option>
+          <option value="different"{% if d.get('department_rule') == 'different' %} selected{% endif %}>Different department (external examiner)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="rooms">Rooms (comma-separated)</label>
+      <input type="text" id="rooms" name="rooms" value="{{ d.get('rooms', '') }}" placeholder="Room 101, Room 102, Lab A" required>
+      <div class="hint">Each room can host one session at a time.</div>
+    </div>
+    <button type="submit" class="btn">Generate proposal</button>
+  </form>
+</div>
+
+<h2>Examinations to schedule</h2>
+{% if examinations %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Examination</th><th>Course</th><th>Department</th><th class="num">Sessions needed (default)</th></tr>
+      </thead>
+      <tbody>
+        {% for exam in examinations %}
+          <tr>
+            <td>{{ exam.exam_name }}</td>
+            <td>{{ exam.course_code }}</td>
+            <td>{{ exam.department }}</td>
+            <td class="num">{{ exam.sessions_needed_default }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No examinations exist yet.</div>
+{% endif %}
+
+<h2>Examiners available</h2>
+{% if examiners %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Examiner</th><th>Department</th><th class="num">Max weekly load (sessions)</th></tr>
+      </thead>
+      <tbody>
+        {% for examiner in examiners %}
+          <tr>
+            <td>{{ examiner.name }}</td>
+            <td>{{ examiner.department }}</td>
+            <td class="num">{{ examiner.max_weekly_load }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No examiners yet. Approve examiner accounts and assign them to examinations first.</div>
+{% endif %}
+{% endblock %}

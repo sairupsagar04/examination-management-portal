@@ -1,0 +1,34 @@
+{% extends "shared/base.html" %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<h1>Examinations</h1>
+<p class="page-intro">Choose an examination to see its available slots and book a seat.</p>
+
+{% if examinations %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Examination</th><th>Type</th><th>Course</th><th>Department</th>
+          <th class="num">Open slots</th><th class="num">Seats available</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for exam in examinations %}
+          <tr>
+            <td>{{ exam.exam_name }}</td>
+            <td>{{ exam.exam_type }}</td>
+            <td>{{ exam.course_code }} — {{ exam.course_name }}</td>
+            <td>{{ exam.department }}</td>
+            <td class="num">{{ exam.open_slots }}</td>
+            <td class="num">{{ exam.seats_available }}</td>
+            <td><a class="btn btn-secondary btn-small" href="{{ url_for('student.exam_slots', exam_id=exam.exam_id) }}">View slots</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No examinations are available yet.</div>
+{% endif %}
+{% endblock %}

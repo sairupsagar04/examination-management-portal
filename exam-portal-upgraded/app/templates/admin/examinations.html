@@ -1,0 +1,80 @@
+{% extends "shared/base.html" %}
+{% block title %}Examinations{% endblock %}
+{% block content %}
+<h1>Examinations</h1>
+
+<div class="card form-card-wide">
+  <h2>Add an examination</h2>
+  {% if courses %}
+    <form method="post" action="{{ url_for('admin.examinations') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <div class="field">
+          <label for="course_id">Course</label>
+          <select id="course_id" name="course_id" required>
+            {% for course in courses %}
+              <option value="{{ course.course_id }}">{{ course.course_code }} — {{ course.course_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="exam_name">Examination name</label>
+          <input type="text" id="exam_name" name="exam_name" required>
+        </div>
+        <div class="field">
+          <label for="exam_type">Type</label>
+          <select id="exam_type" name="exam_type" required>
+            <option value="Theory">Theory</option>
+            <option value="Practical">Practical</option>
+            <option value="Viva">Viva</option>
+            <option value="Project">Project</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="2"></textarea>
+      </div>
+      <button type="submit" class="btn">Add examination</button>
+    </form>
+  {% else %}
+    <p class="muted">Create a <a href="{{ url_for('admin.courses') }}">course</a> first — an examination belongs to a course.</p>
+  {% endif %}
+</div>
+
+<h2>All examinations</h2>
+{% if examinations %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Examination</th><th>Type</th><th>Course</th><th>Department</th><th>Status</th><th class="num">Rubrics</th><th class="num">Slots</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for exam in examinations %}
+          <tr>
+            <td>{{ exam.exam_name }}</td>
+            <td>{{ exam.exam_type }}</td>
+            <td>{{ exam.course_code }} — {{ exam.course_name }}</td>
+            <td>{{ exam.department }}</td>
+            <td><span class="badge badge-{{ exam.status|lower }}">{{ exam.status }}</span></td>
+            <td class="num">{{ exam.rubric_count }}</td>
+            <td class="num">{{ exam.slot_count }}</td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn-secondary btn-small" href="{{ url_for('admin.rubrics', exam_id=exam.exam_id) }}">Rubrics</a>
+                <form method="post" action="{{ url_for('admin.delete_examination', exam_id=exam.exam_id) }}"
+                      onsubmit="return confirm('Delete this examination?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No examinations yet.</div>
+{% endif %}
+{% endblock %}

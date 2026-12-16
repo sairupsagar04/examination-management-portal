@@ -1,0 +1,35 @@
+{% extends "shared/base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="auth-split">
+  <section class="auth-panel">
+    <div>
+      <p class="eyebrow">Examination Portal</p>
+      <h1>The register,<br>kept properly.</h1>
+      <p class="lede">Scheduling, booking and evaluation for examinations — every seat accounted for, every decision on record.</p>
+    </div>
+    <ul class="auth-points">
+      <li><span class="no">i.</span><span>Capacity-safe slot booking, even when a whole cohort arrives at once.</span></li>
+      <li><span class="no">ii.</span><span>Waitlists that promote fairly, the moment a seat opens.</span></li>
+      <li><span class="no">iii.</span><span>Rubric-based evaluation with a complete audit trail.</span></li>
+    </ul>
+  </section>
+  <section class="auth-form-side">
+    <p class="eyebrow">Welcome back</p>
+    <h2>Sign in</h2>
+    <form method="post" action="{{ url_for('auth.login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" required autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn">Login</button>
+    </form>
+    <p class="small muted">No account yet? <a href="{{ url_for('auth.register') }}">Register here</a>.</p>
+  </section>
+</div>
+{% endblock %}

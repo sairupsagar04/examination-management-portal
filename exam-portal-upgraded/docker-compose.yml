@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Change this before any real deployment.
+      SECRET_KEY: "change-me-in-production"
+    volumes:
+      - portal-data:/data
+
+volumes:
+  portal-data:

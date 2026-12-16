@@ -1,0 +1,45 @@
+{% extends "shared/base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<h1>Student Dashboard</h1>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ stats.upcoming_bookings }}</div><div class="stat-label">Upcoming bookings</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.waitlisted }}</div><div class="stat-label">Waitlisted</div></div>
+  <div class="stat-card"><div class="stat-value">{{ stats.results_count }}</div><div class="stat-label">Results</div></div>
+</div>
+
+<h2>Upcoming examinations</h2>
+{% if upcoming %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Examination</th><th>Course</th><th>Date</th><th>Time</th><th>Room</th><th>Examiner</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for booking in upcoming %}
+          <tr>
+            <td>{{ booking.exam_name }}</td>
+            <td>{{ booking.course_code }}</td>
+            <td>{{ booking.exam_date }}</td>
+            <td>{{ booking.start_time }}–{{ booking.end_time }}</td>
+            <td>{{ booking.room }}</td>
+            <td>{{ booking.examiner_name }}</td>
+            <td>
+              <span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span>
+              {% if booking.status == 'Waitlisted' and booking.waitlist_position %}
+                <span class="small muted">#{{ booking.waitlist_position }} in queue</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    You have no upcoming bookings.
+    <a href="{{ url_for('student.examinations') }}">Browse examinations</a> to book a slot.
+  </div>
+{% endif %}
+{% endblock %}

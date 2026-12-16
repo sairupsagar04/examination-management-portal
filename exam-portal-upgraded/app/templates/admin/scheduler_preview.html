@@ -1,0 +1,110 @@
+{% extends "shared/base.html" %}
+{% block title %}Scheduler Proposal{% endblock %}
+{% block content %}
+<h1>Scheduler Proposal</h1>
+<p class="page-intro">
+  Proposal #{{ proposal.proposal_id }} · created {{ proposal.created_at }} ·
+  <span class="badge badge-{{ proposal.status|lower }}">{{ proposal.status }}</span>
+</p>
+
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-value">{{ report.total_sessions_requested }}</div><div class="stat-label">Sessions requested</div></div>
+  <div class="stat-card"><div class="stat-value">{{ report.total_sessions_scheduled }}</div><div class="stat-label">Sessions scheduled</div></div>
+  <div class="stat-card">
+    <div class="stat-value">{% if report.load_stddev is not none %}{{ '%.2f'|format(report.load_stddev) }}{% else %}—{% endif %}</div>
+    <div class="stat-label">Examiner load std. dev.</div>
+  </div>
+  <div class="stat-card"><div class="stat-value">{{ report.idle_gap_minutes }}</div><div class="stat-label">Idle gap minutes</div></div>
+  <div class="stat-card"><div class="stat-value">{{ report.department_rule }}</div><div class="stat-label">Department rule</div></div>
+</div>
+
+{% if unscheduled %}
+  <div class="card card-warning">
+    <h2>Could not schedule everything</h2>
+    <p>
+      The constraints could not all be satisfied, so the following sessions
+      were <strong>not</strong> placed. Accepting this proposal will only
+      create the sessions listed below — you will need to add more days,
+      rooms or examiners (or relax the department rule) and run the scheduler
+      again for the rest.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Examination</th><th class="num">Sessions missing</th><th>Reason</th></tr></thead>
+        <tbody>
+          {% for item in unscheduled %}
+            <tr>
+              <td>{{ item.exam_name }}</td>
+              <td class="num">{{ item.sessions_missing }}</td>
+              <td>{{ item.reason }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+<h2>Proposed sessions</h2>
+{% if sessions %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Date</th><th>Time</th><th>Examination</th><th>Course</th><th>Examiner</th><th>Room</th><th class="num">Capacity</th></tr>
+      </thead>
+      <tbody>
+        {% for session in sessions %}
+          <tr>
+            <td>{{ session.date }}</td>
+            <td>{{ session.start_time }}–{{ session.end_time }}</td>
+            <td>{{ session.exam_name }}</td>
+            <td>{{ session.course_code }}</td>
+            <td>{{ session.examiner_name }}</td>
+            <td>{{ session.room }}</td>
+            <td class="num">{{ session.capacity }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No sessions could be scheduled with these settings.</div>
+{% endif %}
+
+<h2>Examiner loads</h2>
+{% if examiner_loads %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Examiner</th><th class="num">Sessions</th></tr></thead>
+      <tbody>
+        {% for load in examiner_loads %}
+          <tr><td>{{ load.examiner_name }}</td><td class="num">{{ load.sessions }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No examiner load to report.</div>
+{% endif %}
+
+{% if proposal.status == 'Proposed' %}
+  <div class="card">
+    <h2>Decide</h2>
+    <p>Accepting creates these sessions as real, bookable slots. Discarding throws the proposal away.</p>
+    <div class="row-actions">
+      <form method="post" action="{{ url_for('admin.scheduler_accept', proposal_id=proposal.proposal_id) }}"
+            onsubmit="return confirm('Accept this proposal and create the slots?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn">Accept proposal</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.scheduler_discard', proposal_id=proposal.proposal_id) }}"
+            onsubmit="return confirm('Discard this proposal?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-danger">Discard</button>
+      </form>
+    </div>
+  </div>
+{% endif %}
+
+<p class="small"><a href="{{ url_for('admin.scheduler') }}">← Back to scheduler</a></p>
+{% endblock %}

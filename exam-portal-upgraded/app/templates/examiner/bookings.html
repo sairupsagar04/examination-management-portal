@@ -1,0 +1,41 @@
+{% extends "shared/base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block content %}
+<h1>Bookings for My Slots</h1>
+
+{% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th><th>Department</th><th>Examination</th><th>Course</th>
+          <th>Date</th><th>Time</th><th>Room</th><th>Status</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <td>{{ booking.student_name }}</td>
+            <td>{{ booking.student_department }}</td>
+            <td>{{ booking.exam_name }}</td>
+            <td>{{ booking.course_code }}</td>
+            <td>{{ booking.exam_date }}</td>
+            <td>{{ booking.start_time }}–{{ booking.end_time }}</td>
+            <td>{{ booking.room }}</td>
+            <td><span class="badge badge-{{ booking.status|lower }}">{{ booking.status }}</span></td>
+            <td>
+              {% if booking.status == 'Booked' and not booking.has_evaluation %}
+                <a class="btn btn-small" href="{{ url_for('examiner.evaluate', booking_id=booking.booking_id) }}">Evaluate</a>
+              {% elif booking.status == 'Evaluated' or booking.has_evaluation %}
+                <span class="badge badge-evaluated">Evaluated</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No students have booked your slots yet.</div>
+{% endif %}
+{% endblock %}

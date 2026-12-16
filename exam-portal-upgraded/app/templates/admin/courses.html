@@ -1,0 +1,63 @@
+{% extends "shared/base.html" %}
+{% block title %}Courses{% endblock %}
+{% block content %}
+<h1>Courses</h1>
+
+<div class="card form-card-wide">
+  <h2>Add a course</h2>
+  <form method="post" action="{{ url_for('admin.courses') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="field">
+        <label for="course_code">Course code</label>
+        <input type="text" id="course_code" name="course_code" required>
+      </div>
+      <div class="field">
+        <label for="course_name">Course name</label>
+        <input type="text" id="course_name" name="course_name" required>
+      </div>
+      <div class="field">
+        <label for="department">Department</label>
+        <input type="text" id="department" name="department" required>
+      </div>
+    </div>
+    <div class="field">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="2"></textarea>
+    </div>
+    <button type="submit" class="btn">Add course</button>
+  </form>
+</div>
+
+<h2>All courses</h2>
+{% if courses %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Code</th><th>Name</th><th>Department</th><th>Description</th><th>Status</th><th class="num">Examinations</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for course in courses %}
+          <tr>
+            <td>{{ course.course_code }}</td>
+            <td>{{ course.course_name }}</td>
+            <td>{{ course.department }}</td>
+            <td>{{ course.description }}</td>
+            <td><span class="badge badge-{{ course.status|lower }}">{{ course.status }}</span></td>
+            <td class="num">{{ course.exam_count }}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin.delete_course', course_id=course.course_id) }}"
+                    onsubmit="return confirm('Delete this course?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-small">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">No courses yet. Add the first one above.</div>
+{% endif %}
+{% endblock %}
