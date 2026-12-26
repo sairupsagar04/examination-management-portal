@@ -76,7 +76,11 @@
         {% if messages %}
           <div class="flash-list">
             {% for category, message in messages %}
-              <div class="flash flash-{{ category }}"><span class="flash-tag">{{ category }}</span>{{ message }}</div>
+              {# Announced marginalia: errors interrupt (role=alert), other
+                 notes wait politely, so feedback is never colour-only. #}
+              <div class="flash flash-{{ category }}"
+                   role="{{ 'alert' if category == 'error' else 'status' }}"
+                   aria-live="{{ 'assertive' if category == 'error' else 'polite' }}"><span class="flash-tag">{{ category }}</span>{{ message }}</div>
             {% endfor %}
           </div>
         {% endif %}

@@ -557,6 +557,11 @@ td.num, th.num { text-align: right; }
 .flash-success .flash-tag { color: var(--emerald); }
 .flash-error .flash-tag { color: var(--rose); }
 .flash-info .flash-tag { color: var(--slate-blue); }
+/* Clerk's stamp in the margin: a heavy ruled edge, not a floating alert,
+   so the kind of note reads by shape as well as by colour. */
+.flash-error { border-left: 3px solid var(--oxblood); padding-left: 0.9rem; }
+.flash-success { border-left: 3px solid var(--emerald); padding-left: 0.9rem; }
+.flash-info { border-left: 3px solid var(--slate-blue); padding-left: 0.9rem; }
 
 /* ---------- Forms & buttons: one lacquer, everything else quiet ---------- */
 .form-card { max-width: 560px; }
